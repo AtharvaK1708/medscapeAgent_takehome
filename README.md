@@ -110,7 +110,6 @@ To address this, the analytics agent pre-computes critical values in Python (spe
 The spend shift percentage is extracted dynamically from the user's query by the router (e.g. "shift 20%" extracts 20, "shift 35%" extracts 35). If no percentage is mentioned, it defaults to 20%.
 
 ### Stability Ranking and Reflection
-### Stability Ranking and Reflection
 For stability queries, the analytics agent computes variance for each tactic and sorts them (lowest variance = most stable). Early testing revealed that the LLM would sometimes override correct stability rankings, confusing "high ROI" with "stable ROI." This was solved by having the analytics agent pre-build a `stability_answer` object containing the top two tactics and their variances. The synthesizer uses this directly as the source of truth rather than interpreting raw metrics. Additionally, when stability data exists, the reflection node only receives the pre-computed ranking (not raw per-quarter metrics) to prevent it from second-guessing the computed result.
 
 ## Scaling to Production
