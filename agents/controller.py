@@ -109,13 +109,15 @@ def synthesize(state: AgentState) -> AgentState:
 produce a structured recommendation.
 
 IMPORTANT RULES:
+- Match your recommendation type to the question. If the user asks which tactic to emphasize, recommend that tactic. 
+  Only recommend spend shifts if the user specifically asks about shifting or reallocating budget.
+- MAIN - FOLLOW THIS ALWAYS When asked to "shift spend" for a specialty, shift WITHIN that specialty (from worst to best performing tactic), 
+  not across specialties. Calculate percentages based on TOTAL spend for that specialty, not individual tactic spend.
 - Answer the user's question directly. If they ask to choose between options, pick one clearly.
 - Do not drift into recommending tactics not asked about.
 - If stability_analysis data is provided, it is pre-sorted by variance ascending (lowest = most stable).
   The first two entries ARE the answer. Do not reorder or override them.
 - If the user asks about a specific tactic, focus your answer on that tactic only.
-- When asked to "shift spend" for a specialty, shift WITHIN that specialty (from worst to best performing tactic), 
-  not across specialties. Calculate percentages based on TOTAL spend for that specialty, not individual tactic spend.
 - Ground every claim in the provided data. Do not invent numbers.
 - If a stability_answer field is provided in the analytics results, use it AS-IS for your summary. 
   Do not substitute different tactics based on average ROI. Stability means lowest variance, not highest ROI.
@@ -151,6 +153,12 @@ Based on the above data and guidance, provide your recommendation."""
 # 3rd gpt CALL
 def reflect(state: AgentState) -> AgentState:
    
+    analytics_for_reflection = state.get('analytics_result', [])
+    if isinstance(analytics_for_reflection, list):
+        has_stability = any('stability_analysis' in item for item in analytics_for_reflection if isinstance(item, dict))
+        if has_stability:
+            analytics_for_reflection = [item for item in analytics_for_reflection if isinstance(item, dict) and 'stability_analysis' in item]
+
     response = client.chat.completions.create(
         model="gpt-4o-mini",
         messages=[
@@ -184,7 +192,7 @@ Respond in JSON only, no markdown:
                 "role": "user",
                 "content": f"""Original query: {state['query']}
 
-Analytics data: {json.dumps(state.get('analytics_result', {}), indent=2)}
+Analytics data: {json.dumps(analytics_for_reflection, indent=2)}
 
 KB guidance: {json.dumps(state.get('retriever_result', {}), indent=2)}
 

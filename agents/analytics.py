@@ -3,10 +3,7 @@ from models.schemas import AnalyticsResult
 
 
 def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: list[str] = None) -> list[dict]:
-    """
-    Analytics Agent: receives extracted parameters from the router
-    and decides which type of analysis to run.
-    """
+    
     results = []
 
     # Case 1: Two specialties do side-by-side comparison 
@@ -47,6 +44,7 @@ def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: l
                     "recommendation": f"Shift ${twenty_pct} from {worst['tactic']} (lowest ROI: {worst['roi']}) to {best['tactic']} (highest ROI: {best['roi']})"
                 }
             })
+    
 
     # Case 2: One specialt and multiple quarters 
     elif len(specialties) == 1 and quarters and len(quarters) > 1:
