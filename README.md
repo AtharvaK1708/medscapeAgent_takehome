@@ -107,12 +107,11 @@ During testing, I observed that the LLM would frequently miscalculate derived va
 
 To address this, the analytics agent pre-computes critical values in Python (spend shift amounts, stability variance rankings) and passes them as formatted results to the synthesizer. The LLM then focuses on writing natural language around verified numbers rather than performing calculations itself.
 
-The spend shift currently assumes 20% based on the sample query. In production, the router would extract the percentage dynamically from the user's query.
+The spend shift percentage is extracted dynamically from the user's query by the router (e.g. "shift 20%" extracts 20, "shift 35%" extracts 35). If no percentage is mentioned, it defaults to 20%.
 
 ### Stability Ranking and Reflection
-For stability queries, the analytics agent computes variance for each tactic and sorts them (lowest variance = most stable). The synthesizer correctly reads this pre-sorted data. However, the reflection node occasionally overrides the correct ranking — it sees a tactic with high average ROI and substitutes it for a tactic with low variance, confusing "high performance" with "stability."
-
-This is addressed by filtering raw per-quarter metrics before sending data to reflection for stability queries, so it only sees the pre-computed variance ranking. Despite this, the LLM's trained bias toward recommending higher-ROI tactics can still surface. In production, this would be solved by having the analytics agent return a fully formatted answer string for quantitative questions, limiting the LLM's role to polishing language rather than interpreting numbers.
+### Stability Ranking and Reflection
+For stability queries, the analytics agent computes variance for each tactic and sorts them (lowest variance = most stable). Early testing revealed that the LLM would sometimes override correct stability rankings, confusing "high ROI" with "stable ROI." This was solved by having the analytics agent pre-build a `stability_answer` object containing the top two tactics and their variances. The synthesizer uses this directly as the source of truth rather than interpreting raw metrics. Additionally, when stability data exists, the reflection node only receives the pre-computed ranking (not raw per-quarter metrics) to prevent it from second-guessing the computed result.
 
 ## Scaling to Production
 

@@ -2,7 +2,7 @@ from tools.data_tools import get_campaign_data, calculate_metrics, calculate_roi
 from models.schemas import AnalyticsResult
 
 
-def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: list[str] = None) -> list[dict]:
+def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: list[str] = None, spend_shift_pct: float = None) -> list[dict]:
     
     results = []
 
@@ -29,7 +29,8 @@ def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: l
 
             # Calculate 20% of TOTAL spend, find worst and best tactic
             total_spend = sum(m["spend"] for m in metrics_dicts)
-            twenty_pct = round(total_spend * 0.20, 2)
+            shift_pct = (spend_shift_pct or 20) / 100
+            shift_amount = round(total_spend * shift_pct, 2)
             worst = min(metrics_dicts, key=lambda x: x["roi"])
             best = max(metrics_dicts, key=lambda x: x["roi"])
 
@@ -37,11 +38,11 @@ def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: l
             results.append({
                 "spend_shift_analysis": {
                     "specialty": first,
-                    "total_spend": total_spend,
-                    "twenty_percent": twenty_pct,
+                    "shift_percent": spend_shift_pct or 20,
+                    "shift_amount": shift_amount,
                     "worst_tactic": f"{worst['tactic']} (ROI: {worst['roi']}, spend: {worst['spend']})",
                     "best_tactic": f"{best['tactic']} (ROI: {best['roi']}, spend: {best['spend']})",
-                    "recommendation": f"Shift ${twenty_pct} from {worst['tactic']} (lowest ROI: {worst['roi']}) to {best['tactic']} (highest ROI: {best['roi']})"
+                    "recommendation": f"Shift ${shift_amount} ({int(spend_shift_pct or 20)}% of total) from {worst['tactic']} (lowest ROI: {worst['roi']}) to {best['tactic']} (highest ROI: {best['roi']})"
                 }
             })
     
@@ -52,7 +53,14 @@ def run_analytics(specialties: list[str], quarters: list[str] = None, tactics: l
 
         # Compute ROI variance across quarters to measure stability
         stability = calculate_roi_stability(specialty, quarters)
-        results.append({"stability_analysis": stability})
+        top_two = stability[:2]
+        stability_answer = {
+            "top_tactics": [top_two[0]["tactic"], top_two[1]["tactic"]],
+            "reason": f"Lowest ROI variance across quarters: "
+                      f"{top_two[0]['tactic']} ({top_two[0]['variance']}), "
+                      f"{top_two[1]['tactic']} ({top_two[1]['variance']})"
+        }
+        results.append({"stability_analysis": stability, "stability_answer": stability_answer})
 
         # Compute trend data showing how each tactic performs across quarters
         trend = calculate_roi_trend(specialty)

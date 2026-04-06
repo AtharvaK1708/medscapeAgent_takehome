@@ -42,9 +42,10 @@ Also extract:
 - specialties: therapeutic areas mentioned (Cardiology, Oncology, Endocrinology)
 - quarters: time periods mentioned (2025Q1, 2025Q2, 2025Q3)
 - tactics: specific tactics mentioned (Email, Display, Webinar, HCP_Newsletter, Social)
+- spend_shift_pct: if the user mentions shifting a percentage of spend, extract the number (e.g. 20 for "shift 20%"). null if not mentioned.
 
 Respond in JSON only, no markdown:
-{"action": "both", "specialties": ["Cardiology"], "quarters": ["2025Q2"], "tactics": [], "reasoning": "why"}"""
+{"action": "both", "specialties": ["Cardiology"], "quarters": ["2025Q2"], "tactics": [], "spend_shift_pct": 20, "reasoning": "why"}"""
             },
             {
                 "role": "user",
@@ -72,7 +73,8 @@ def analytics_node(state: AgentState) -> AgentState:
         result = run_analytics(
             specialties=routing.get("specialties", []),
             quarters=routing.get("quarters", []),
-            tactics=routing.get("tactics", [])
+            tactics=routing.get("tactics", []),
+            spend_shift_pct=routing.get("spend_shift_pct")
         )
         state["analytics_result"] = result
     else:

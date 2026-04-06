@@ -14,6 +14,7 @@ class RoutingDecision(BaseModel):
     specialties: list[str] = Field(description="specialities areas mentioned in the query")
     quarters: list[str] = Field(default=[], description="Quarters mentioned")
     tactics: list[str] = Field(default=[], description="Specific tactics mentioned")
+    spend_shift_pct: Optional[float] = Field(default=None, description="Percentage to shift if mentioned, e.g. 20 for 20%")
     reasoning: str = Field(description="Why this routing was chosen")
 
 
