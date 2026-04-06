@@ -1,15 +1,26 @@
 import json
+from pathlib import Path
 from agents.controller import run_query
+
+# reads text file sample_input and puts in an array to work on
+def load_queries(filepath: str) -> list[str]:
+    queries = []
+    with open(filepath, "r") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                # Remove the numbering
+                if line[0].isdigit() and ")" in line:
+                    line = line.split(")", 1)[1].strip()
+                queries.append(line)
+    return queries
 
 
 def main():
-    """Run the system against all 3 sample queries."""
+   
 
-    queries = [
-        "Compare tactic performance for Cardiology vs Oncology in 2025Q2 and recommend where to shift 20% of Cardiology spend.",
-        "For Endocrinology in 2025Q1-Q2, which two tactics have the highest ROI stability? Suggest next best action.",
-        "If we need quick wins next quarter, should we emphasize Webinars or Email for Oncology? Provide rationale using retrieved KB."
-    ]
+    query_path = Path(__file__).parent / "data" / "sample_queries.txt"
+    queries = load_queries(query_path)
 
     for i, query in enumerate(queries, 1):
         print(f"\n{'='*80}")
@@ -17,14 +28,21 @@ def main():
         print(f"{'='*80}")
 
         try:
+            # call in controller.py
             result = run_query(query)
 
-            # Try to pretty-print if it's JSON
             try:
                 parsed = json.loads(result)
+
+                if "is_valid" in parsed:
+                    print(f"\nReflection Valid: {parsed.get('is_valid', 'N/A')}")
+                    if parsed.get("issues"):
+                        print(f"Issues Found: {parsed['issues']}")
+
                 print(f"\nSummary: {parsed.get('summary', 'N/A')}")
                 print(f"\nNext Best Action: {parsed.get('next_best_action', 'N/A')}")
                 print(f"\nConfidence: {parsed.get('confidence', 'N/A')}")
+
             except json.JSONDecodeError:
                 print(f"\nResponse: {result}")
 
