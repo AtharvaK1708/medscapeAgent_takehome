@@ -135,21 +135,23 @@ python main.py
 ```
 
 ## Project Structure
+```
 medscape_agent/
 ├── agents/
-│   ├── controller.py       # LangGraph orchestration, OpenAI routing/synthesis/reflection
-│   ├── analytics.py        # Data analysis agent (comparison, stability, trends)
-│   └── retriever.py        # KB search agent
+│   ├── controller.py        # LangGraph orchestration, routing/synthesis/reflection
+│   ├── analytics.py         # Data analysis agent
+│   └── retriever.py         # KB search agent
 ├── tools/
-│   ├── data_tools.py       # CSV filtering, ROI calculation, stability, trends
-│   └── kb_tools.py         # Knowledge base search with synonym expansion
+│   ├── data_tools.py        # CSV filtering, ROI, stability, trends
+│   └── kb_tools.py          # KB search with synonym expansion
 ├── models/
-│   └── schemas.py          # Pydantic validation schemas (8 models)
+│   └── schemas.py           # Pydantic validation (8 models)
 ├── data/
 │   ├── campaign_performance.csv
 │   ├── kb_documents.jsonl
 │   └── sample_queries.txt
-├── main.py                 # Entry point — loads queries and runs pipeline
+├── main.py                  # Entry point
 ├── requirements.txt
 ├── .env.example
 └── README.md
+```
