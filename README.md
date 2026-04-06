@@ -3,42 +3,8 @@
 A lightweight multi-agent AI system that helps Medscape's strategy team answer campaign performance questions using natural language. The system orchestrates between specialized agents to retrieve knowledge base guidance, crunch campaign data, and produce actionable recommendations.
 
 ## Architecture
-User Query (natural language)
-│
-▼
-┌─────────────┐
-│   Router     │  ← LLM extracts intent, specialties, quarters, tactics
-│  (OpenAI)    │     Decides: analytics_only / retriever_only / both
-└─────────────┘
-│
-▼
-┌─────────────┐     ┌──────────────┐
-│  Analytics   │     │  Retriever   │
-│  Agent       │     │  Agent       │
-│              │     │              │
-│ - ROI calc   │     │ - KB search  │
-│ - Stability  │     │ - Synonym    │
-│ - Spend shift│     │   expansion  │
-│ - Trends     │     │              │
-│  (Python)    │     │  (Python)    │
-└─────────────┘     └──────────────┘
-│                    │
-└────────┬───────────┘
-▼
-┌──────────────┐
-│  Synthesizer  │  ← LLM combines data + KB into recommendation
-│   (OpenAI)    │
-└──────────────┘
-│
-▼
-┌──────────────┐
-│  Reflection   │  ← LLM verifies numbers and logic
-│   (OpenAI)    │
-└──────────────┘
-│
-▼
-Final Recommendation
-(summary + next best action + confidence)
+![Architecture Diagram](arch.png)
+
 
 Each box is a **LangGraph node**. Arrows are **edges** defining the execution flow. The shared **AgentState** (a TypedDict) acts as a clipboard passed between nodes — each node reads from it and writes its results to it.
 
