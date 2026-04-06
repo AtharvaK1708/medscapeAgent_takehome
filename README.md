@@ -97,7 +97,6 @@ In testing, reflection caught errors like incorrect spend percentage calculation
 ## Known Limitations and Tradeoffs
 
 - **Keyword retrieval**: The synonym map is manually maintained. Queries with unusual phrasing may not match relevant KB docs. Embedding-based search would solve this.
-- **LLM interpretation**: Despite pre-computed analytics, the LLM occasionally reinterprets stability rankings based on average ROI rather than variance. The prompt instructs it not to, but this isn't 100% reliable.
 - **Linear execution**: Analytics and retriever run sequentially. For latency-sensitive production use, they could run in parallel since they're independent.
 - **No conversation memory**: Each query is independent. A production system could maintain session context for follow-up questions.
 ## Implementation Notes
@@ -126,7 +125,7 @@ For stability queries, the analytics agent computes variance for each tactic and
 
 ## Setup
 ```bash
-git clone https://github.com/YOUR_USERNAME/medscape-agent.git
+git clone https://github.com/AtharvaK1708/medscapeAgent_takehome
 cd medscape-agent
 python -m venv venv
 source venv/bin/activate
